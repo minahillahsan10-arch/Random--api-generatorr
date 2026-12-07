@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROSTER. — Random User Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0B0C10',
+            surface: '#14151A',
+            surfaceBorder: '#23252E',
+            lime: '#C4FF00',
+            limeHover: '#D4FF33',
+            badgeBg: '#F4F1EA',
+            badgeInk: '#111215',
+            badgeMuted: '#6E6B64',
+            badgeBorder: '#DCD7CC',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0C10;
+      color: #F5F5F7;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 26s linear infinite;
+    }
+
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(196, 255, 0, 0.25);
+      border-top-color: #C4FF00;
+      border-radius: 9999px;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    .badge-card-shadow {
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    @keyframes badgePop {
+      0% { opacity: 0.5; transform: translateY(6px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .badge-animate {
+      animation: badgePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-lime selection:text-obsidian">
+
+  <!-- Sticky Navbar -->
+  <header class="sticky top-0 z-40 border-b border-surfaceBorder/80 bg-obsidian/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-5 py-3.5">
+      <a href="#top" class="font-display text-xl font-bold tracking-tight text-white">
+        ROSTER<span class="text-lime">.</span>
+      </a>
+      <button
+        id="navGenerateBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-lime px-4 py-2 text-sm font-semibold text-obsidian transition hover:bg-limeHover active:scale-95"
+      >
+        <span>Generate</span>
+        <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="mx-auto max-w-5xl px-5 pt-12 pb-10 md:pt-16 md:pb-14">
+      <div class="grid items-center gap-12 md:grid-cols-12">
+        <div class="md:col-span-7">
+          <p class="font-mono text-xs font-medium uppercase tracking-[0.2em] text-zinc-400">
+            Random User Studio
+          </p>
+          <h1 class="mt-3 font-display text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl">
+            Meet someone<br />
+            <span class="text-lime">new</span> every click.
+          </h1>
+          <p class="mt-5 max-w-lg text-base leading-relaxed text-zinc-400">
+            ROSTER pulls a fresh identity from the internet each time you press a button. A name, a face, an email and a place, all printed on a single ID badge.
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <button
+              id="heroStartBtn"
+              type="button"
+              class="inline-flex items-center gap-2 rounded-xl bg-lime px-5 py-3 text-sm font-semibold text-obsidian transition hover:bg-limeHover active:scale-95"
+            >
+              <span>Start generating</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+            <a
+              href="#how-it-works"
+              class="inline-flex items-center rounded-xl border border-surfaceBorder bg-surface px-5 py-3 text-sm font-medium text-white transition hover:border-zinc-600 hover:bg-zinc-900"
+            >
+              See how it works
+            </a>
+          </div>
+        </div>
+
+        <!-- Stacked Hero Preview Cards -->
+        <div class="relative mx-auto flex h-72 w-full max-w-xs items-center justify-center sm:h-80 md:col-span-5">
+          <!-- Back Card -->
+          <div class="absolute left-2 top-3 w-52 -rotate-6 rounded-2xl border border-white/20 bg-badgeBg p-2.5 text-badgeInk shadow-2xl transition-transform duration-300 hover:rotate-[-3deg]">
+            <div class="aspect-[4/3] w-full overflow-hidden rounded-xl bg-zinc-300">
+              <img id="heroCardImg1" alt="Sample profile 1" class="h-full w-full object-cover" />
+            </div>
+            <div class="mt-2.5 px-1">
+              <p id="heroCardName1" class="truncate font-display text-sm font-bold text-badgeInk">Edgar Castillo</p>
+              <p id="heroCardLoc1" class="truncate text-xs text-badgeMuted">Geraldton, Australia</p>
+            </div>
+          </div>
+
+          <!-- Front Card -->
+          <div class="relative z-10 ml-14 mt-8 w-56 rotate-3 rounded-2xl border border-white/30 bg-badgeBg p-3 text-badgeInk shadow-2xl transition-transform duration-300 hover:rotate-1">
+            <div class="aspect-[4/3] w-full overflow-hidden rounded-xl bg-zinc-300">
+              <img id="heroCardImg2" alt="Sample profile 2" class="h-full w-full object-cover" />
+            </div>
+            <div class="mt-3 px-1">
+              <p id="heroCardName2" class="truncate font-display text-base font-bold text-badgeInk">Afet Solmaz</p>
+              <p id="heroCardLoc2" class="truncate text-xs text-badgeMuted">Kahramanmaraş, Turkey</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Marquee Ticker -->
+    <div class="overflow-hidden border-y border-surfaceBorder bg-surface py-3.5">
+      <div id="marqueeTrack" class="marquee-track font-display text-sm font-bold uppercase tracking-[0.18em] text-zinc-200">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Section 01: The Studio -->
+    <section id="studio" class="mx-auto max-w-5xl px-5 py-14 md:py-20">
+      <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-lime">
+        01 / THE STUDIO
+      </p>
+      <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        Print a new badge.
+      </h2>
+
+      <div class="mt-8 grid items-start gap-8 md:grid-cols-12">
+        <!-- Main Physical-Style ID Badge Card -->
+        <div class="md:col-span-6 lg:col-span-5">
+          <div id="badgeCard" class="badge-card-shadow relative mx-auto max-w-sm rounded-[28px] bg-badgeBg p-6 text-badgeInk">
+            <!-- Lanyard Slot Cutout -->
+            <div class="mx-auto mb-5 h-3 w-16 rounded-full bg-obsidian shadow-inner"></div>
+
+            <!-- Card Header -->
+            <div class="flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-badgeMuted">
+              <span>ROSTER / ID</span>
+              <span id="badgeSerial">No. 0001</span>
+            </div>
+
+            <!-- Portrait Photo -->
+            <div class="mt-4 aspect-square w-full overflow-hidden rounded-2xl bg-zinc-200">
+              <img
+                id="badgePhoto"
+                alt="Generated user portrait"
+                class="h-full w-full object-cover transition-opacity duration-200"
+              />
+            </div>
+
+            <!-- User Name -->
+            <h3 id="badgeName" class="mt-5 font-display text-2xl font-bold tracking-tight text-badgeInk sm:text-[26px]">
+              Orina Grabar
+            </h3>
+
+            <!-- Metadata Table -->
+            <div class="mt-4 divide-y divide-badgeBorder border-y border-badgeBorder text-sm">
+              <div class="flex items-center justify-between gap-3 py-3">
+                <span class="w-20 shrink-0 font-mono text-[11px] font-medium uppercase tracking-wider text-badgeMuted">
+                  EMAIL
+                </span>
+                <span id="badgeEmail" class="min-w-0 flex-1 break-all text-xs font-medium text-badgeInk sm:text-sm">
+                  orina.grabar@example.com
+                </span>
+                <button
+                  id="copyEmailBtn"
+                  type="button"
+                  class="shrink-0 rounded-lg bg-badgeInk px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-zinc-800 active:scale-95"
+                >
+                  Copy
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3 py-3">
+                <span class="w-20 shrink-0 font-mono text-[11px] font-medium uppercase tracking-wider text-badgeMuted">
+                  LOCATION
+                </span>
+                <span id="badgeLocation" class="min-w-0 flex-1 text-sm font-medium text-badgeInk">
+                  Hodoriv, Ukraine
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3 py-3">
+                <span class="w-20 shrink-0 font-mono text-[11px] font-medium uppercase tracking-wider text-badgeMuted">
+                  AGE
+                </span>
+                <span id="badgeAge" class="min-w-0 flex-1 text-sm font-medium text-badgeInk">
+                  61 years
+                </span>
+              </div>
+            </div>
+
+            <!-- Barcode -->
+            <div class="mt-5 flex flex-col items-center">
+              <svg id="badgeBarcode" viewBox="0 0 260 44" class="h-10 w-full" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Studio Control Panel -->
+        <div class="md:col-span-6 lg:col-span-7">
+          <div class="mx-auto max-w-sm rounded-3xl border border-surfaceBorder bg-surface p-6 md:mx-0 md:max-w-none md:p-8">
+            <div id="statusRow" class="flex items-center gap-2.5 text-sm text-zinc-400">
+              <span id="statusSpinner" class="spinner hidden" aria-hidden="true"></span>
+              <span id="statusText">Welcome back. Here is your last badge.</span>
+            </div>
+
+            <button
+              id="loadAnotherBtn"
+              type="button"
+              class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-lime px-6 py-4 font-display text-base font-bold text-obsidian transition hover:bg-limeHover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span>Load Another</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+
+            <div class="mt-6">
+              <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+                WHO DO YOU WANT TO MEET?
+              </p>
+              <div id="genderFilterGroup" class="mt-3 flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  data-gender="anyone"
+                  class="gender-btn rounded-full border border-lime bg-lime px-4 py-1.5 text-sm font-semibold text-obsidian transition"
+                >
+                  Anyone
+                </button>
+                <button
+                  type="button"
+                  data-gender="female"
+                  class="gender-btn rounded-full border border-surfaceBorder bg-transparent px-4 py-1.5 text-sm font-medium text-zinc-300 transition hover:border-zinc-500"
+                >
+                  Female
+                </button>
+                <button
+                  type="button"
+                  data-gender="male"
+                  class="gender-btn rounded-full border border-surfaceBorder bg-transparent px-4 py-1.5 text-sm font-medium text-zinc-300 transition hover:border-zinc-500"
+                >
+                  Male
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between border-t border-surfaceBorder pt-4 text-sm text-zinc-400">
+              <span>Badges printed: <strong id="printedCount" class="font-mono text-white">1</strong></span>
+              <span id="apiNotice" class="hidden font-mono text-xs text-amber-400">Offline fallback mode</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 02: The Archive -->
+    <section id="archive" class="mx-auto max-w-5xl border-t border-surfaceBorder px-5 py-14 md:py-20">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-lime">
+            02 / THE ARCHIVE
+          </p>
+          <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Recently printed.
+          </h2>
+        </div>
+        <button
+          id="clearHistoryBtn"
+          type="button"
+          class="rounded-xl border border-surfaceBorder bg-surface px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-900 active:scale-95"
+        >
+          Clear history
+        </button>
+      </div>
+
+      <p id="archiveEmpty" class="mt-6 hidden text-sm text-zinc-400">
+        Your last six badges will appear here.
+      </p>
+
+      <div id="archiveGrid" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Section 03: Under the Hood -->
+    <section id="how-it-works" class="mx-auto max-w-5xl border-t border-surfaceBorder px-5 py-14 md:py-20">
+      <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-lime">
+        03 / UNDER THE HOOD
+      </p>
+      <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+        Three steps. No magic.
+      </h2>
+
+      <div class="mt-8 grid gap-5 md:grid-cols-3">
+        <article class="rounded-2xl border border-surfaceBorder bg-surface p-6">
+          <p class="font-display text-4xl font-bold text-lime">01</p>
+          <h3 class="mt-4 font-display text-lg font-bold text-white">You press the button</h3>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+            Choosing Anyone, Female, or Male sets the gender query parameter before the request leaves your browser.
+          </p>
+        </article>
+
+        <article class="rounded-2xl border border-surfaceBorder bg-surface p-6">
+          <p class="font-display text-4xl font-bold text-lime">02</p>
+          <h3 class="mt-4 font-display text-lg font-bold text-white">JavaScript asks the API</h3>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+            <code class="font-mono text-lime">fetch()</code> sends a request to RandomUser.me and a promise promises the data will arrive.
+          </p>
+        </article>
+
+        <article class="rounded-2xl border border-surfaceBorder bg-surface p-6">
+          <p class="font-display text-4xl font-bold text-lime">03</p>
+          <h3 class="mt-4 font-display text-lg font-bold text-white">The badge is printed</h3>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+            The reply arrives as JSON, and its name, photo, email and place are written onto the card.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-surfaceBorder bg-obsidian py-10">
+    <div class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-3 px-5 sm:flex-row sm:items-center">
+      <p class="font-display text-lg font-bold tracking-tight text-white">
+        ROSTER<span class="text-lime">.</span>
+      </p>
+      <p class="text-xs text-zinc-500">
+        Powered by RandomUser.me. All people shown are made up.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast Pill -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full bg-lime px-5 py-2.5 text-xs font-bold text-obsidian opacity-0 shadow-xl transition-all duration-200"
+  >
+    Copied to clipboard
+  </div>
+
+  <script>
+    const STORAGE_KEY_HISTORY = 'roster_badge_history_v1';
+    const STORAGE_KEY_COUNT = 'roster_badge_count_v1';
+
+    // Offline / fallback SVG portrait generator so images never break even without network
+    function makeFallbackAvatar(initials, bgHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="${bgHex}"/>
+        <circle cx="200" cy="150" r="68" fill="rgba(255,255,255,0.22)"/>
+        <path d="M85 360c14-72 68-112 115-112s101 40 115 112" fill="rgba(255,255,255,0.22)"/>
+        <text x="200" y="215" text-anchor="middle" font-family="Inter,sans-serif" font-size="88" font-weight="700" fill="#ffffff" opacity="0.92">${initials}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const FALLBACK_USERS = [
+      {
+        name: 'Orina Grabar',
+        first: 'Orina',
+        email: 'orina.grabar@example.com',
+        location: 'Hodoriv, Ukraine',
+        age: 61,
+        gender: 'female',
+        photo: makeFallbackAvatar('OG', '#3F4E4F'),
+      },
+      {
+        name: 'Nanna Mortensen',
+        first: 'Nanna',
+        email: 'nanna.mortensen@example.com',
+        location: 'Ugerløse, Denmark',
+        age: 79,
+        gender: 'female',
+        photo: makeFallbackAvatar('NM', '#4A5568'),
+      },
+      {
+        name: 'Dragoslav Pištalo',
+        first: 'Dragoslav',
+        email: 'dragoslav.pistalo@example.com',
+        location: 'Bor, Serbia',
+        age: 38,
+        gender: 'male',
+        photo: makeFallbackAvatar('DP', '#2C3E50'),
+      },
+      {
+        name: 'Martha Nelson',
+        first: 'Martha',
+        email: 'martha.nelson@example.com',
+        location: 'Westminster, United States',
+        age: 51,
+        gender: 'female',
+        photo: makeFallbackAvatar('MN', '#5B4B49'),
+      },
+      {
+        name: 'Lucas Menéndez',
+        first: 'Lucas',
+        email: 'lucas.menendez@example.com',
+        location: 'Santiaguito de Velázquez, Mexico',
+        age: 29,
+        gender: 'male',
+        photo: makeFallbackAvatar('LM', '#3B4252'),
+      },
+      {
+        name: 'Carl Nielsen',
+        first: 'Carl',
+        email: 'carl.nielsen@example.com',
+        location: 'Nykøbing F, Denmark',
+        age: 75,
+        gender: 'male',
+        photo: makeFallbackAvatar('CN', '#2D3748'),
+      },
+    ];
+
+    const MARQUEE_NAMES = [
+      'AFET SOLMAZ',
+      'JEROME JIMENEZ',
+      'ORINA GRABAR',
+      'NANNA MORTENSEN',
+      'DRAGOSLAV PIŠTALO',
+      'MARTHA NELSON',
+      'LUCAS MENÉNDEZ',
+      'CARL NIELSEN',
+    ];
+
+    let state = {
+      selectedGender: 'anyone',
+      printedCount: 1,
+      history: [],
+      currentBadge: FALLBACK_USERS[0],
+      isLoading: false,
+      toastTimer: null,
+    };
+
+    const els = {
+      navGenerateBtn: document.getElementById('navGenerateBtn'),
+      heroStartBtn: document.getElementById('heroStartBtn'),
+      heroCardImg1: document.getElementById('heroCardImg1'),
+      heroCardName1: document.getElementById('heroCardName1'),
+      heroCardLoc1: document.getElementById('heroCardLoc1'),
+      heroCardImg2: document.getElementById('heroCardImg2'),
+      heroCardName2: document.getElementById('heroCardName2'),
+      heroCardLoc2: document.getElementById('heroCardLoc2'),
+      marqueeTrack: document.getElementById('marqueeTrack'),
+      badgeCard: document.getElementById('badgeCard'),
+      badgeSerial: document.getElementById('badgeSerial'),
+      badgePhoto: document.getElementById('badgePhoto'),
+      badgeName: document.getElementById('badgeName'),
+      badgeEmail: document.getElementById('badgeEmail'),
+      badgeLocation: document.getElementById('badgeLocation'),
+      badgeAge: document.getElementById('badgeAge'),
+      badgeBarcode: document.getElementById('badgeBarcode'),
+      copyEmailBtn: document.getElementById('copyEmailBtn'),
+      statusSpinner: document.getElementById('statusSpinner'),
+      statusText: document.getElementById('statusText'),
+      loadAnotherBtn: document.getElementById('loadAnotherBtn'),
+      genderButtons: document.querySelectorAll('.gender-btn'),
+      printedCount: document.getElementById('printedCount'),
+      apiNotice: document.getElementById('apiNotice'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+      archiveEmpty: document.getElementById('archiveEmpty'),
+      archiveGrid: document.getElementById('archiveGrid'),
+      toast: document.getElementById('toast'),
+    };
+
+    function loadStorage() {
+      try {
+        const savedCount = parseInt(localStorage.getItem(STORAGE_KEY_COUNT), 10);
+        if (!Number.isNaN(savedCount) && savedCount > 0) {
+          state.printedCount = savedCount;
+        }
+        const savedHistory = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+        if (Array.isArray(savedHistory) && savedHistory.length > 0) {
+          state.history = savedHistory.slice(0, 6);
+          state.currentBadge = state.history[0];
+        }
+      } catch (err) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_COUNT, String(state.printedCount));
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history.slice(0, 6)));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.remove('opacity-0', 'translate-y-4');
+      els.toast.classList.add('opacity-100', 'translate-y-0');
+      if (state.toastTimer) clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        els.toast.classList.add('opacity-0', 'translate-y-4');
+        els.toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function renderMarquee() {
+      const items = [...MARQUEE_NAMES, ...MARQUEE_NAMES];
+      els.marqueeTrack.innerHTML = items
+        .map(
+          (name) =>
+            `<span class="inline-flex items-center gap-6 px-3"><span>${name}</span><span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span></span>`
+        )
+        .join('');
+    }
+
+    function renderBarcode(seedText) {
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) {
+        hash = (hash * 31 + seedText.charCodeAt(i)) >>> 0;
+      }
+      let x = 2;
+      let rects = '';
+      while (x < 256) {
+        hash = (hash * 1664525 + 1013904223) >>> 0;
+        const w = (hash % 3) + 1.5;
+        const gap = ((hash >> 3) % 3) + 1.5;
+        if (x + w < 258) {
+          rects += `<rect x="${x.toFixed(1)}" y="2" width="${w.toFixed(1)}" height="40" fill="#111215" />`;
+        }
+        x += w + gap;
+      }
+      els.badgeBarcode.innerHTML = rects;
+    }
+
+    function renderBadge(badge, animate = false) {
+      state.currentBadge = badge;
+      els.badgeSerial.textContent = `No. ${String(state.printedCount).padStart(4, '0')}`;
+      els.badgePhoto.src = badge.photo;
+      els.badgePhoto.alt = `Portrait of ${badge.name}`;
+      els.badgeName.textContent = badge.name;
+      els.badgeEmail.textContent = badge.email;
+      els.badgeLocation.textContent = badge.location;
+      els.badgeAge.textContent = `${badge.age} years`;
+      els.printedCount.textContent = String(state.printedCount);
+      renderBarcode(`${badge.name}-${state.printedCount}`);
+
+      if (animate) {
+        els.badgeCard.classList.remove('badge-animate');
+        void els.badgeCard.offsetWidth;
+        els.badgeCard.classList.add('badge-animate');
+      }
+    }
+
+    function renderArchive() {
+      if (state.history.length === 0) {
+        els.archiveEmpty.classList.remove('hidden');
+        els.archiveGrid.innerHTML = '';
+        return;
+      }
+      els.archiveEmpty.classList.add('hidden');
+      els.archiveGrid.innerHTML = state.history
+        .map(
+          (item, index) => `
+          <button
+            type="button"
+            data-history-index="${index}"
+            class="group overflow-hidden rounded-2xl border border-surfaceBorder bg-surface text-left transition hover:border-lime/60"
+          >
+            <div class="aspect-square w-full overflow-hidden bg-zinc-800">
+              <img src="${item.photo}" alt="${item.name}" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+            </div>
+            <div class="p-4">
+              <p class="truncate font-display text-base font-bold text-white">${item.name}</p>
+              <p class="mt-0.5 truncate text-xs text-zinc-400">${item.location}</p>
+            </div>
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function setGender(gender) {
+      state.selectedGender = gender;
+      els.genderButtons.forEach((btn) => {
+        const isActive = btn.dataset.gender === gender;
+        btn.classList.toggle('bg-lime', isActive);
+        btn.classList.toggle('text-obsidian', isActive);
+        btn.classList.toggle('border-lime', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+
+        btn.classList.toggle('bg-transparent', !isActive);
+        btn.classList.toggle('text-zinc-300', !isActive);
+        btn.classList.toggle('border-surfaceBorder', !isActive);
+        btn.classList.toggle('font-medium', !isActive);
+      });
+    }
+
+    function setLoading(loading, message) {
+      state.isLoading = loading;
+      els.loadAnotherBtn.disabled = loading;
+      els.statusSpinner.classList.toggle('hidden', !loading);
+      els.statusText.textContent = message;
+    }
+
+    async function fetchNewBadge() {
+      if (state.isLoading) return;
+      setLoading(true, 'Loading a new profile...');
+      els.apiNotice.classList.add('hidden');
+
+      const genderParam = state.selectedGender === 'anyone' ? '' : `?gender=${encodeURIComponent(state.selectedGender)}`;
+      const url = `https://randomuser.me/api/${genderParam}`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const user = data.results && data.results[0];
+        if (!user) throw new Error('Empty response');
+
+        const formatted = {
+          name: `${user.name.first} ${user.name.last}`,
+          first: user.name.first,
+          email: user.email,
+          location: `${user.location.city}, ${user.location.country}`,
+          age: user.dob.age,
+          gender: user.gender,
+          photo: user.picture.large,
+        };
+
+        state.printedCount += 1;
+        state.history = [formatted, ...state.history].slice(0, 6);
+        saveStorage();
+        renderBadge(formatted, true);
+        renderArchive();
+        setLoading(false, `Badge printed. Meet ${formatted.first}.`);
+      } catch (err) {
+        // Fallback to local sample pool if network is unavailable
+        const pool =
+          state.selectedGender === 'anyone'
+            ? FALLBACK_USERS
+            : FALLBACK_USERS.filter((u) => u.gender === state.selectedGender);
+        const candidates = pool.filter((u) => u.email !== state.currentBadge.email);
+        const pick = (candidates.length > 0 ? candidates : pool)[
+          Math.floor(Math.random() * (candidates.length > 0 ? candidates.length : pool.length))
+        ];
+
+        state.printedCount += 1;
+        state.history = [pick, ...state.history].slice(0, 6);
+        saveStorage();
+        renderBadge(pick, true);
+        renderArchive();
+        els.apiNotice.classList.remove('hidden');
+        setLoading(false, `Badge printed. Meet ${pick.first}.`);
+      }
+    }
+
+    async function loadHeroPreviewCards() {
+      // Set immediate fallback avatars first so cards never look empty
+      els.heroCardImg1.src = makeFallbackAvatar('EC', '#3B4252');
+      els.heroCardImg2.src = makeFallbackAvatar('AS', '#4C566A');
+
+      try {
+        const res = await fetch('https://randomuser.me/api/?results=2');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.results && data.results.length >= 2) {
+          const [u1, u2] = data.results;
+          els.heroCardImg1.src = u1.picture.large;
+          els.heroCardName1.textContent = `${u1.name.first} ${u1.name.last}`;
+          els.heroCardLoc1.textContent = `${u1.location.city}, ${u1.location.country}`;
+
+          els.heroCardImg2.src = u2.picture.large;
+          els.heroCardName2.textContent = `${u2.name.first} ${u2.name.last}`;
+          els.heroCardLoc2.textContent = `${u2.location.city}, ${u2.location.country}`;
+        }
+      } catch (err) {
+        // Keep clean SVG fallback avatars
+      }
+    }
+
+    function copyCurrentEmail() {
+      const email = state.currentBadge.email;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(
+          () => showToast('Email copied'),
+          () => fallbackCopy(email)
+        );
+      } else {
+        fallbackCopy(email);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Email copied');
+      } catch (err) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function scrollToStudioAndGenerate() {
+      document.getElementById('studio').scrollIntoView({ behavior: 'smooth' });
+      fetchNewBadge();
+    }
+
+    // Event Listeners
+    els.navGenerateBtn.addEventListener('click', scrollToStudioAndGenerate);
+    els.heroStartBtn.addEventListener('click', scrollToStudioAndGenerate);
+    els.loadAnotherBtn.addEventListener('click', fetchNewBadge);
+    els.copyEmailBtn.addEventListener('click', copyCurrentEmail);
+
+    els.genderButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setGender(btn.dataset.gender));
+    });
+
+    els.clearHistoryBtn.addEventListener('click', () => {
+      state.history = [];
+      saveStorage();
+      renderArchive();
+      showToast('History cleared');
+    });
+
+    els.archiveGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-history-index]');
+      if (!card) return;
+      const idx = parseInt(card.dataset.historyIndex, 10);
+      const selected = state.history[idx];
+      if (selected) {
+        renderBadge(selected, true);
+        els.statusText.textContent = `Loaded ${selected.first} from archive.`;
+        document.getElementById('studio').scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+
+    // Init
+    loadStorage();
+    renderMarquee();
+    renderBadge(state.currentBadge, false);
+    renderArchive();
+    loadHeroPreviewCards();
+  </script>
+</body>
+</html>
